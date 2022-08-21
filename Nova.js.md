@@ -25,7 +25,6 @@ console.log(a); // = 1
 console.log('문자'.length);
 ```
 
-
 ## 2. Variable (변수)   
    가독성 ↑, 중복 ↓   
    **중복을 줄일수록 좋은 코딩이 된다**
@@ -41,7 +40,10 @@ var letter = 'Dear '+name+' Lorem ipsum dolor sit amet, '+name+' consectetur adi
 console.log(letter); //name 부분이 egoing으로 변환되면서 중복 제거
 ```
 
-## 3. Literal & Template   
+## 3. Literal & Template  
+> Array, Object = data 정리   
+> Function = JS에서 처리하는 연관된 코드를 정리(gruoping) -> statement이자 값 (구문이자 값) 역할을 함   
+   
 * Array (배열)   
 ```node
 //array literal 방법
@@ -57,6 +59,71 @@ console.log(arr.length);
 arr.push('E'); //변수에 추가
 console.log(arr);
 ```
+
+* Object (각각에게 이름을 부여 / key : value)
+```node
+//array (순서)
+var members = ['egoing', 'k8805', 'hoya'];
+console.log(members[1]); // = k8805
+
+var i = 0;
+while(i < members.length){
+  console.log('array loop', members[i]);
+  i = i+1;
+} //array 반복
+
+// object
+var roles = {'programmer' : 'egoing',
+              'designer' : 'k8805',
+              'manager' : 'hoya'};
+
+console.log(roles.designer); // = k8805
+console.log(roles['designer']); // = k8805
+
+for(var name in roles){
+  console.log('object =>', name, 'value =>', roles[name]);
+}
+//object 반복문 : key가 들어오도록 약속
+//name은 아무 이름이나 해도 됨
+```
+```node
+//var i = if(true){console.log(1)}; ->값이 안됨
+//var w = while(true){console.log}; ->값이 안됨
+//var f = function(){console.log(1+1);} = 값이 될 수 있음
+
+var f = function(){
+  console.log(1+1);
+  console.log(1+2);
+}
+
+var a = [f]; //배열의 원소로써 함수가 존재할 수 있음
+a[0](); //배열에서 원소 출력
+// = 2 3
+
+var o = {
+  func : f
+}
+//객체의 원소(*property:원소(함수))가 될 수 있음 -> 이름으로 함수를 부를 수 있음
+o.func(); //object에서 원소 출력
+// = 2 3
+```
+```node
+var q = {
+  v1 : 'v1',
+  v2 : 'v2',
+  f1 : function(){
+    console.log(this.v1); //함수가 객체 안에 있을 때는 this 사용 (함수 포함한 객체 이름이 바뀌어도 실행됨)
+  },
+  f2 : function(){
+    console.log(this.v2);
+  }
+}
+//여기저기 있는 코드를 한 번에 정리정돈 할 수 있음
+
+q.f1();
+q.f2();
+```
+
 * Literal = 정보를 표현한 기록   
 * Template 사용 시 줄바꿈 문자(\n\)필요 없이 줄바꿈 가능   
 **따옴표가 아닌 ``로 사용**
@@ -155,7 +222,105 @@ while(i < number.length){
 console.log(`total : ${total}`); // total = 452
 ```
 
-## 5. Function
+## 5. Function   
+어떤 logic에 이름을 붙이는 과정   
+가독성 ↑, 동시다발적(asynchronous / 병렬적 처리) - 유지보수의 편의성 ↑   
 
+```node
+f123();
+console.log('A');
+console.log('Z');
+console.log('B');
+f123();
+console.log('F');
+console.log('C');
+console.log('P');
+console.log('J');
+f123();
+console.log('U');
+console.log('A');
+console.log('Z');
+console.log('J');
+console.log('I');
+f123();
 
+function f123(){ //함수 정의
+  console.log(1);
+  console.log(2);
+  console.log(3);
+  console.log(4);
+}
+```
 
+```node
+console.log(Math.round(1.6)); //javascript에 내장된 객체(math).함수(round-반올림) = 내장함수
+console.log(Math.round(1.4));
+// = 2 1
+
+function sum(first, second){ //sum의 입력값을 받는 매개변수(parameter = first, second)
+  console.log('a');
+  return first+second; //sum함수가 시작되면 함수의 시작을 멈추고 return 뒤의 값을 반환함 + 뒤의 코드는 출력되지 않음
+  console.log('b');
+}
+// = a
+
+sum(2,4); //argument(인자) -> first = 2, second 4
+```
+
+```
+function(err, result) {  };
+         error가 있다면 =  err
+         file 내용을 인자로 공급 = result
+```
+
+## 6. Sync / Callback
+```node
+var fs = require('fs');
+
+//readFileSync = 동기적 처리
+
+console.log('A');
+var result = fs.readFileSync('syntax/sample.txt','utf8');
+console.log(result);
+console.log('C');
+
+//비동기적 처리
+console.log('A');
+
+fs.readFile('syntax/sample.txt','utf8',function(err, result){
+  console.log(result);
+});
+//1번 파일 읽기 -> 작업이 끝난 다음 3번째 함수 실행하기(호출) =callback
+
+console.log('C');
+```
+```node
+//callback에서 함수의 역할
+function a(){
+  console.log('A');
+}
+a();
+
+var a = function(){
+  console.log('A');
+}
+a();
+
+//같은 코드지만 형식이 다름
+//변수 a의 값을 함수로 정의함
+//= Javascript에서 함수가 값임 !
+
+//slow callback
+var a = function(){
+  console.log('A');
+}
+function slowfunc(callback){
+  callback();
+}
+
+slowfunc(a);
+
+//오랜 시간이 걸려서 동작하는 함수(slowfunc)에 a라는 인자를 정의하면
+//callback이라는 parameter에 a의 값인 함수가 들어가게 됨
+//A가 출력
+```
