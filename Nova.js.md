@@ -328,12 +328,24 @@ slowfunc(a);
 * * *
 # HTML 홈페이지 만들기   
 
-## URL 읽기   
+## URL   
 >http://hostd:3000/main?id=HTML   
 >protocol://host(domain)=인터넷에 연결된 컴퓨터 : port번호(어떤 서버에 접속했는지) / directory의 어떤 파일인지 알려주는 path ? query string   
 * Query String = 변경되면서 client에게 보여지는 동적인 data가 변함
   - ?로 시작 / &으로 값들을 연결 (값 & 값)   
 
+### url 분석 (url parse)   
+```node
+var url = require('url') // 'url' 모듈이 필요한 url
+
+var queryData = new URL('URL 주소' + _url.searchParams);
+console.log(queryData.get('id'); // -> HTML (?id=HTML일 경우)
+```
+**console.log를 넣어보면서 어떻게 출력되는지 확인하면서 진행하는게 편함**
+```node
+var pathname = new URL('URL 주소' + _url).pathname;
+console.log(pathname); // -> /main
+```
 
 ## 기본 코드   
 ### 1. readdir
@@ -376,5 +388,31 @@ var part = require('./mpart.js'); //mpart.js의 객체를 가져옴
 part.f();
 ```
 
+## Form   
+(Submit 시 query string 형식으로 보내기)
+```node
+<form action="http://localhost:3000/process_create" // Submit 시 해당 url로 보냄
+method="post"> // 수정, 삭제, 생성 시 사용                                     * method="get" or method 생략 == data를 가져옴(무한한 data를 가져올 수 있음)
+<p><input type="text" name = "title"></p> //Title이라는 이름으로 text가 보내짐 (글 작성 칸 생성 + 작성 전 text가 적혀있음)
+<p>
+  <textarea name="description"></textarea> //여러 줄로 글을 쓸 수 있음 (description이라는 이름으로 형성됨)
+  </p>
+<p>
+  <input type="submit"> //Submit 버튼 형성
+  </p>
+</form>
+```
+```node
+<form action="delete_process" method="post" onsubmit="Delete"> //Delete 버튼 형성
+              <input type="hidden" name="id" value="${sanitizedTilte}"> //type = hidden : 삭제 후 기록 남지 않게 함
+              <input type="submit" value="delete">
+            </form>
+```
+
+## Package manager   
+소프트웨어 관리 프로그램 (node - NPM 사용)   
+* pm2 start (node.js 이름) --> 페이지 실행   
+* pm2 start (node) --watch --> 코드 바뀌는 걸 실시간으로 업데이트할 수 있음   
+* pm2 log --> 코드 log를 터미널에 보여주면서 error 확인 가능   
 
 
