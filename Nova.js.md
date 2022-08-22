@@ -324,3 +324,57 @@ slowfunc(a);
 //callback이라는 parameter에 a의 값인 함수가 들어가게 됨
 //A가 출력
 ```
+
+* * *
+# HTML 홈페이지 만들기   
+
+## URL 읽기   
+>http://hostd:3000/main?id=HTML   
+>protocol://host(domain)=인터넷에 연결된 컴퓨터 : port번호(어떤 서버에 접속했는지) / directory의 어떤 파일인지 알려주는 path ? query string   
+* Query String = 변경되면서 client에게 보여지는 동적인 data가 변함
+  - ?로 시작 / &으로 값들을 연결 (값 & 값)   
+
+
+## 기본 코드   
+### 1. readdir
+```node
+var testFolder = 'data';
+var fs = require('fs');
+
+fs.readdir(testFolder, function(error, filelist){
+  console.log(filelist);
+})
+//testFolder에서 filelist를 출력하는 함수 실행
+// = data
+```
+
+### 2. Fileread   
+```node
+var fs = require('fs'); //fs 변수 정의
+
+fs.readFile('sample.txt','utf8', function(err, data){ //'sample.txt'폴더를 utf-8 언어로 가져오고, data를 출력하는 함수 실행 
+  console.log(data);
+});
+```
+
+### 3. Javascript 기능 출력
+```node
+var M = {
+  v:'v',
+  f:function(){
+    console.log(this.v);
+  }
+}
+
+module.exports = M; //약속 mpart.js 안 기능에서 M이 가르키는 객체를 모듈 밖에서 사용할 수 있도록 exports
+// 출력 코드 -> M.f();
+```
+->
+```node
+var part = require('./mpart.js'); //mpart.js의 객체를 가져옴
+
+part.f();
+```
+
+
+
