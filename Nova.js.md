@@ -415,4 +415,175 @@ method="post"> // 수정, 삭제, 생성 시 사용                             
 * pm2 start (node) --watch --> 코드 바뀌는 걸 실시간으로 업데이트할 수 있음   
 * pm2 log --> 코드 log를 터미널에 보여주면서 error 확인 가능   
 
+* * *
+#전체 코드
+```node
+var http = require('http');
+var fs = require('fs');
+var url = require('url');
+var qs = require('querystring');
+//refactory = 같은 기능으로 가동되지만 코드를 다른 식으로 짜내서 개선시키는 것이 것 이 중 요 함 !
+var template = require('./lib/template.js');
+var path = require('path');
+var sanitizeHtml = require('sanitize-html'); //예민한 태그 (script) 삭제
+
+var app = http.createServer(function(request,response){
+var _url = request.url;
+var queryData = new URL('http://localhost:3000' + _url).searchParams;
+var pathname = new URL('http://localhost:3000' + _url).pathname;
+var id = queryData.get('id');
+
+if(pathname === '/'){
+  if(id === null){
+    fs.readdir('data',function(error, filelist){
+            var title = 'Welcome';
+            var description = 'Hello, node.js';
+            /* var list = v<ul>
+             <li><a href="/?id=HTML">HTML</a></li>
+              <li><a href="/?id=CSS">CSS</a></li>
+              <li><a href="/?id=Javascript">JavaScript</a></li>
+            </ul> */
+            /* var list = templatelist(filelist);
+            var template = templateHTML(title, list,
+              `<h2>${title}</h2>${description}`,
+              `<a href="/create">create</a>`);
+
+            //console.log(__dirname + url);
+            response.writeHead(200);
+            response.end(template); */
+
+            var list = template.list(filelist);
+            var html = template.html(title, list,
+              `<h2>${title}</h2>${description}`,
+              `<a href="/create">create</a>`);
+
+            //console.log(__dirname + url);
+            response.writeHead(200);
+            response.end(html);
+    })
+
+ } else{
+   fs.readdir('data',function(error, filelist){
+     var filteredid = path.parse(`${id}`).base; //보안
+   fs.readFile(`./data/${filteredid}`, 'utf8', function(err, description){
+        //var description = data;
+          var title = id;
+          var sanitizedTilte = sanitizeHtml(title);
+          var sanitizedDescription = sanitizeHtml(description, {
+            allowedTags:['h1'] //tag 허용
+          });
+          var list = template.list(filelist);
+          var html = template.html(sanitizedTilte, list, `<h2>${sanitizedTilte}</h2>${sanitizedDescription}`,
+           `<a href="/create">create</a>
+            <a href="/update?id=${sanitizedTilte}">update</a>
+            <form action="delete_process" method="post" onsubmit="Delete">
+              <input type="hidden" name="id" value="${sanitizedTilte}">
+              <input type="submit" value="delete">
+            </form>`);
+          response.writeHead(200);
+          response.end(html);
+        });
+      });
+}} else if(pathname === '/create'){
+  fs.readdir('data',function(error, filelist){
+          var title = 'Web - create';
+          var list = template.list(filelist);
+          var html = template.html(title, list, `
+            <form action="/create_process"
+            method="post">
+            <p><input type="text" name = "title" placeholder="title"></p>
+            <p>
+              <textarea name="description" placeholder="description"></textarea>
+              </p>
+            <p>
+              <input type="submit">
+              </p>
+            </form>
+            `, '');
+//npm senitize html (client가 웹서버에 오류를 들어오게 하는걸 막는 방법)
+          response.writeHead(200);
+          response.end(html);
+  })
+} else if(pathname === "/create_process"){
+
+  var body ='';
+  request.on('data',function(data){
+    body = body + data; //= body += data;
+  });
+  request.on('end',function(){
+    var post = qs.parse(body);
+    var title = post.title;
+    var description = post.description;
+
+    fs.writeFile(`./data/${title}`, description, 'utf8', function(err){
+      response.writeHead(302, {Location: `/?id=${title}`}); //200 = 성공 302 = 다른 곳으로 redirection
+      response.end();
+    });
+    });
+} else if(pathname === '/update'){
+  fs.readdir('data',function(error, filelist){
+    var filteredid = path.parse(`${id}`).base;
+  fs.readFile(`./data/${filteredid}`, 'utf8', function(err, description){
+       //var description = data;
+         var title = id;
+         var list = template.list(filelist);
+         var html = template.html(title, list,
+          `<form action="/update_process"
+          method="post">
+          <input type="hidden" name="id" value=${title}>
+          <p><input type="text" name = "title" placeholder="title" value="${title}"></p>
+          <p>
+            <textarea name="description" placeholder="description">${description}</textarea>
+            </p>
+          <p>
+            <input type="submit">
+            </p>
+          </form>`,
+          `<a href="/create">create</a> <a href="/update?id=${title}">update</a>`);
+         response.writeHead(200);
+         response.end(html);
+       });
+     });
+} else if (pathname === '/update_process'){
+  var body ='';
+  request.on('data',function(data){
+    body = body + data; //= body += data;
+  });
+  request.on('end',function(){
+    var post = qs.parse(body);
+    var title = post.title;
+    var description = post.description;
+    var pid = post.id;
+
+    fs.rename(`data/${pid}`, `data/${title}`, function(error){
+      fs.writeFile(`./data/${title}`, description, 'utf8', function(err){
+        response.writeHead(302, {Location: `/?id=${title}`}); //200 = 성공 302 = 다른 곳으로 redirection
+        response.end();
+    });
+  });
+});
+} else if(pathname === "/delete_process"){
+  var body ='';
+  request.on('data',function(data){
+    body = body + data; //= body += data;
+  });
+  request.on('end',function(){
+    var post = qs.parse(body);
+    var pid = post.id;
+    var filteredid = path.parse(pid).base;
+
+    fs.unlink(`data/${filteredid}`,function(error){
+      response.writeHead(302, {Location: `/`});
+      response.end();
+    })
+});
+}
+ else {
+  response.writeHead(404);
+  response.end('Not Found');
+}
+});
+
+app.listen(3000);
+```
 
