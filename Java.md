@@ -225,4 +225,201 @@ public class gugudanmain {
 		}
 ```
 
-# 
+# Calender   
+
+* 두 수를 입력받고 합을 구하기   
+```java
+import java.util.Scanner;
+
+public class Sum {
+	public static void main(String[] args) {
+		System.out.println("두 수를 입력하세요.");
+		Scanner scanner = new Scanner(System.in);
+		String number = scanner.nextLine();
+		String[] two = number.split(" ");
+		int first = Integer.parseInt(two[0]);
+		int second = Integer.parseInt(two[1]);
+		System.out.println("두 수의 합은 " + (first + second) + "입니다.");
+		
+		scanner.close(); //파일 열면 꼭 닫아주어야 함
+	}
+}
+```
+```java
+public static void main(String[] args) { 
+	int a, b;
+	Scanner scanner = new Scanner(System.in) //키보드 입력을 받음
+	String s1, s2;
+	s1 = scanner.next(); //String 변수로 값을 줌
+	s2 = scanner.next();
+	
+	a = Integer.parseInt(s1);
+	b = Integer.parseInt(s2);
+	
+	1. int c = a + b;
+	System.out.println("두 수의 합은" + c + "입니다.");
+	
+	or
+	
+	2. System.out.println("두 수의 합은" + (a + b) + "입니다.");
+	
+	3. System.out.printf("두 수의 합은 %d입니다",a + b);
+	
+	4. System.out.printf("%d와 %d의 합은 %d입니다" a, b, a + b);
+
+	Scanner.close();
+}
+```
+
+* Calendar 만들기   
+1. 
+```java
+import java.util.Scanner;
+//import java.util.Arrays;
+
+public class Calender {
+	
+	public void printCalender(int year, int month, int weekday) {
+		System.out.printf("   <<%4d년%3d월>>\n",year, month); //%3d = 3칸 차지
+		System.out.println(" SU MO TU WE TH FR SA");
+		System.out.println("---------------------");
+		//print blank space
+		for(int i = 0 ; i < weekday; i++) {
+			System.out.print("   ");
+		}
+		
+		//윤년 실행 불가 -> if문으로 구현
+		int maxDay = GetmaxDaysofmonth(year, month);
+		int count = 7 - weekday;
+		// int delim = (count < 7 ) ? count : 0 ;
+		
+		for(int i = 1 ; i <= count ; i++) { //print first line
+			System.out.printf("%3d", i);
+		}
+
+		System.out.println();
+		//print from second line to last
+
+		for(int i = count + 1; i <= maxDay ; i++) {
+			System.out.printf("%3d",i);
+			if(i % 7 == 7 - count) { 
+				// int delim = (count < 7 ) ? count : 0 ; 해서 i % 7 = delim 하면 됨
+				System.out.println();
+			}
+		}
+		System.out.println();
+		System.out.println();//줄바꿈
+//		System.out.println("  1  2  3  4  5  6  7");
+//		System.out.println("  8  9 10 11 12 13 14");
+//		System.out.println(" 15 16 17 18 19 20 21");
+//		System.out.println(" 22 23 24 25 26 27 28");
+	}
+	
+	
+//	public static void main(String[] args) {
+//		//cal.printsampleCalender();
+//		
+//		//숫자를 입력받아 해당하는 달의 최대 일수를 출력하는 프로그램
+//		/* System.out.println("달을 입력하세요.");
+//		Scanner scanner = new Scanner(System.in);
+//		String s1 = scanner.next();
+//		String[] b = {"1", "3", "5", "7", "8", "10", "12"};
+//		int a = Integer.parseInt(s1);
+//		
+//		if(a == 2) {
+//			System.out.printf("%d월은 28일까지 있습니다.", a);
+//		} else if( Arrays.asList(b).contains(s1) == true  ) {
+//			System.out.printf("%d월은 31일까지 있습니다.", a);
+//		}
+//		else {
+//			System.out.printf("%d월은 30일까지 있습니다.", a);
+//		} */
+//		
+//		
+//		Scanner scanner = new Scanner(System.in);
+//		System.out.println("달을 입력하세요.");
+//		int month = scanner.nextInt();
+//		Calender cal = new Calender(); //calender에 있는 함수 불러오기
+//		//int[] maxDays = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+//		
+//		System.out.printf("%d일은 %d일까지 있습니다. \n", month, cal.GetmaxDaysofmonth(year,month));
+//		scanner.close();
+//		
+//	}
+	private static final int[] MAX_DAYS = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	private static final int[] LEAP_MAX_DAYS = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	
+	public static boolean isLeapYear(int year) {
+		if(year % 4 == 0 && (year % 100 !=0 || year % 400 == 0)) {
+			return true;
+		} else {
+		return false;} //boolean에서는 return 필수 없으면 에러
+	}
+	
+	public static int GetmaxDaysofmonth(int year, int month) {
+		if(isLeapYear(year)) {
+			return LEAP_MAX_DAYS[month - 1];
+		} else {
+		return MAX_DAYS[month - 1];}
+		
+		/*or
+		 * if (month == 1) {
+		 * return 31;}
+		 * else if ****
+		 * 
+		 * 
+		 * or
+		 * switch(month) {
+		 * case 2:
+		 * return 28;
+		 * ****
+		 * default:
+		 * return 31;
+		 * }
+		 */
+		
+	}
+}
+```
+```java
+mport java.util.Scanner;
+//쉽게 생각해기해기해
+public class Calender2 {
+	/* public static void main(String[] args) {
+		String PROMPT="cal>";
+		//System.out.println("반복횟수를 입력하세요.");
+		Scanner scanner = new Scanner(System.in);
+		//int repeat = scanner.nextInt();
+		Calender cal = new Calender();
+		
+		//횟수 모르면 for, 횟수 정확하면 while이 좋음
+		for (int i = 0; i < repeat; i++) {
+			System.out.println("월을 입력하세요.");
+			int month = scanner.nextInt();
+			System.out.printf("%d월은 %d일까지 있습니다.\n", month, GetMaxDaysofMonth(month));
+		} 
+		
+		int month = 1;
+		while(true ) { //무한루프
+			System.out.println("월을 입력하세요.");
+			System.out.print(PROMPT);
+			month = scanner.nextInt();
+			if(month == -1) {
+				break; //break = 루프를 빠져나가라
+			}
+			if(month > 12) {
+				continue; //continue = 루프의 처음으로 돌아가라
+			}
+			System.out.printf("%d월은 %d일까지 있습니다.\n", month, cal.GetmaxDaysofmonth(month));
+		}
+		
+		scanner.close();
+	}*/
+	
+	private static final int[] MAX_DAYS = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	
+	public static int GetmaxDaysofmonth(int month) {
+		return MAX_DAYS[month + 1];
+	}
+}
+```
